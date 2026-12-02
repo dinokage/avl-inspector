@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Decoder for the Teltonika AVL data protocol (Codec 7, 8, 8 Extended, 12, 13, 14, 16) over TCP and UDP.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AvlInspector.Tests" />
+  </ItemGroup>
+
+</Project>

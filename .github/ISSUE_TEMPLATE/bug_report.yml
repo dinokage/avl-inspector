@@ -1,0 +1,36 @@
+name: Bug report
+description: A packet decodes wrongly, or the app/CLI misbehaves.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did AVL Inspector show instead?
+    validations:
+      required: true
+  - type: textarea
+    id: packet
+    attributes:
+      label: Packet (hex)
+      description: >
+        The full packet. Packets contain the IMEI and location; replace them if you need to
+        (say so, since the CRC will then fail).
+      render: text
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Transport
+      options: [TCP, UDP, Not packet-related]
+  - type: input
+    id: device
+    attributes:
+      label: Device model and firmware
+      placeholder: e.g. FMB920, 03.27.07
+  - type: input
+    id: version
+    attributes:
+      label: AVL Inspector version and OS
+      placeholder: e.g. 0.1.0, macOS 15 (Apple Silicon)
+    validations:
+      required: true

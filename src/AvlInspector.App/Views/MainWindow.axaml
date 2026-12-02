@@ -1,0 +1,150 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mapsui="clr-namespace:Mapsui.UI.Avalonia;assembly=Mapsui.UI.Avalonia"
+        x:Class="AvlInspector.App.Views.MainWindow"
+        Title="AVL Inspector"
+        Width="1400" Height="860" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+
+  <Window.Resources>
+    <FontFamily x:Key="Mono">Menlo, SF Mono, Consolas, DejaVu Sans Mono, monospace</FontFamily>
+  </Window.Resources>
+
+  <Window.Styles>
+    <Style Selector="TreeViewItem">
+      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+      <Setter Property="MinHeight" Value="22" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="TextBlock.cell">
+      <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Margin" Value="0 0 18 0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.header">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Opacity" Value="0.7" />
+      <Setter Property="Margin" Value="0 0 18 0" />
+    </Style>
+    <Style Selector="TextBlock.warning">
+      <Setter Property="Foreground" Value="#E8A317" />
+    </Style>
+    <Style Selector="TextBlock.error">
+      <Setter Property="Foreground" Value="#E5484D" />
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="*,Auto">
+    <Grid x:Name="Body" ColumnDefinitions="*,Auto,440" Margin="12 12 12 6">
+
+      <!-- ===== Left: input, byte view, decoded fields ===== -->
+      <Grid Grid.Column="0" RowDefinitions="Auto,Auto,Auto,*">
+
+        <Grid ColumnDefinitions="*,Auto" Margin="0 0 0 6">
+          <TextBlock Text="Packet (hex)" VerticalAlignment="Center" FontWeight="SemiBold" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button x:Name="SamplesButton" Content="Samples ▾" />
+            <ComboBox x:Name="TransportBox" SelectedIndex="0" MinWidth="110">
+              <ComboBoxItem Content="Auto-detect" />
+              <ComboBoxItem Content="TCP" />
+              <ComboBoxItem Content="UDP" />
+            </ComboBox>
+            <Button x:Name="DecodeButton" Content="Decode" Classes="accent"
+                    ToolTip.Tip="Decode (⌘↩ / Ctrl+Enter)" Click="OnDecode" />
+            <ToggleButton x:Name="MapToggle" Content="Map" IsChecked="True" Click="OnToggleMap" />
+          </StackPanel>
+        </Grid>
+
+        <TextBox Grid.Row="1" x:Name="PacketInput" AcceptsReturn="True" TextWrapping="Wrap"
+                 FontFamily="{StaticResource Mono}" MinHeight="64" MaxHeight="150"
+                 Watermark="Paste a TCP packet or UDP datagram in hex (spaces, dashes and 0x prefixes are fine), then press Decode" />
+
+        <Border Grid.Row="2" x:Name="BytesPanel" IsVisible="False" Margin="0 8 0 0" Padding="8 6"
+                CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                MaxHeight="130">
+          <ScrollViewer>
+            <SelectableTextBlock x:Name="BytesView" TextWrapping="Wrap" FontFamily="{StaticResource Mono}" FontSize="12.5" />
+          </ScrollViewer>
+        </Border>
+
+        <TabControl Grid.Row="3" x:Name="Tabs" Margin="0 6 0 0" Padding="0">
+          <TabItem Header="Fields">
+            <Grid RowDefinitions="Auto,*" Grid.IsSharedSizeScope="True">
+              <Grid Margin="28 4 0 4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition SharedSizeGroup="Name" MinWidth="200" />
+                  <ColumnDefinition SharedSizeGroup="Value" MinWidth="220" />
+                  <ColumnDefinition SharedSizeGroup="Range" MinWidth="64" />
+                  <ColumnDefinition SharedSizeGroup="Hex" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Classes="header" Text="Field" />
+                <TextBlock Grid.Column="1" Classes="header" Text="Value" />
+                <TextBlock Grid.Column="2" Classes="header" Text="Bytes" />
+                <TextBlock Grid.Column="3" Classes="header" Text="Hex" />
+              </Grid>
+              <TreeView Grid.Row="1" x:Name="FieldTree" SelectionChanged="OnFieldSelected"
+                        ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                <TreeView.ItemTemplate>
+                  <TreeDataTemplate ItemsSource="{Binding Children}">
+                    <Grid ToolTip.Tip="{Binding Note}">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition SharedSizeGroup="Name" MinWidth="200" />
+                        <ColumnDefinition SharedSizeGroup="Value" MinWidth="220" />
+                        <ColumnDefinition SharedSizeGroup="Range" MinWidth="64" />
+                        <ColumnDefinition SharedSizeGroup="Hex" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Classes="cell" Text="{Binding Name}"
+                                 Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsError}" />
+                      <TextBlock Grid.Column="1" Classes="cell" Text="{Binding Value}"
+                                 Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsError}" />
+                      <TextBlock Grid.Column="2" Classes="cell" Text="{Binding Range}" Opacity="0.6" />
+                      <TextBlock Grid.Column="3" Classes="cell" Text="{Binding Hex}" Opacity="0.8" />
+                    </Grid>
+                  </TreeDataTemplate>
+                </TreeView.ItemTemplate>
+              </TreeView>
+            </Grid>
+          </TabItem>
+          <TabItem Header="Records table">
+            <DataGrid x:Name="RecordTable" AutoGenerateColumns="False" IsReadOnly="True"
+                      CanUserResizeColumns="True" GridLinesVisibility="All" SelectionMode="Single"
+                      SelectionChanged="OnRecordSelected" FontFamily="{StaticResource Mono}" />
+          </TabItem>
+        </TabControl>
+      </Grid>
+
+      <GridSplitter Grid.Column="1" x:Name="MapSplitter" Width="8" Background="Transparent" ResizeDirection="Columns" />
+
+      <!-- ===== Right: record list + map ===== -->
+      <Grid Grid.Column="2" x:Name="MapPanel" RowDefinitions="200,8,*">
+        <DataGrid x:Name="RecordList" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                  GridLinesVisibility="Horizontal" SelectionChanged="OnRecordSelected"
+                  BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="#" Binding="{Binding Index}" />
+            <DataGridTextColumn Header="Time (UTC)" Binding="{Binding Time}" Width="*" />
+            <DataGridTextColumn Header="Latitude" Binding="{Binding Latitude}" />
+            <DataGridTextColumn Header="Longitude" Binding="{Binding Longitude}" />
+          </DataGrid.Columns>
+        </DataGrid>
+        <GridSplitter Grid.Row="1" ResizeDirection="Rows" Background="Transparent" />
+        <Border Grid.Row="2" ClipToBounds="True" CornerRadius="4" BorderThickness="1"
+                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+          <mapsui:MapControl x:Name="MapView" />
+        </Border>
+      </Grid>
+    </Grid>
+
+    <!-- ===== Status bar ===== -->
+    <Border Grid.Row="1" Padding="12 5" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock x:Name="StatusText" Text="Paste a packet or pick a sample." TextTrimming="CharacterEllipsis" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button x:Name="ExpandButton" Content="Expand all" Padding="8 2" Click="OnExpandAll" IsEnabled="False" />
+          <Button x:Name="CollapseButton" Content="Collapse all" Padding="8 2" Click="OnCollapseAll" IsEnabled="False" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

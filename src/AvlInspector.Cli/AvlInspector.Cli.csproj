@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>avl</AssemblyName>
+    <RootNamespace>AvlInspector.Cli</RootNamespace>
+    <Description>Command-line decoder and TCP/UDP test server for Teltonika AVL data.</Description>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AvlInspector.Protocol\AvlInspector.Protocol.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AvlInspector.Tests" />
+  </ItemGroup>
+
+</Project>

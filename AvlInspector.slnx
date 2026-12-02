@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AvlInspector.Protocol/AvlInspector.Protocol.csproj" />
+    <Project Path="src/AvlInspector.Cli/AvlInspector.Cli.csproj" />
+    <Project Path="src/AvlInspector.App/AvlInspector.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AvlInspector.Tests/AvlInspector.Tests.csproj" />
+  </Folder>
+</Solution>

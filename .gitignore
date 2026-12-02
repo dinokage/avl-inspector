@@ -1,0 +1,13 @@
+bin/
+obj/
+dist/
+artifacts/
+TestResults/
+*.user
+*.suo
+.vs/
+.idea/
+.vscode/
+*.log
+log.txt*
+.DS_Store
